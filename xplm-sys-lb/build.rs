@@ -59,6 +59,8 @@ fn main() {
             .clang_arg("-DXPLM410") // Not documented
             .clang_arg("-DXPLM411") // X-Plane 12.1.0 & newer (64-bit only), but doesn't seem to affect any APIs
             .clang_arg("-DXPLM420") // X-Plane 12.3.0 and newer
+            .clang_arg("-DXPLM430") // X-Plane 12.4.0 and newer
+            .clang_arg("-DXPLM440") // X-Plane 12.4.4 and newer
     } else {
         bindings_builder
     };

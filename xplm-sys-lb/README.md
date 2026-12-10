@@ -8,10 +8,10 @@ This crate contains the XPLM SDK from Laminar, with minor modifications that pro
 
 In order to support previous versions of X-Plane, crate features are used to select which API to compile against:
 
-* `xplm4`: Support the latest version of X-Plane SDK v4 (4.2.0), supporting X-Plane 12 features (includes `xplm3` and `xplm2`).
+* `xplm4`: Support the latest version of X-Plane SDK v4 (4.4.0), supporting X-Plane 12 features (includes `xplm3` and `xplm2`).
 * `xplm3`: Support the latest version of X-Plane SDK v3 (3.0.3), supporting X-Plane 11 features (includes `xplm2`).
 * `xplm2`: Support the latest version of X-Plane SDK v2 (2.1.0), supporting X-Plane 10 features.
-* `deprecated`: Include SDK features deprecated by Laminar (corresponds to defining `XPLM_DEPRECATED`).
+* `deprecated`: Include SDK features deprecated by Laminar (corresponds to defining `XPLM_DEPRECATED`; includes `xplm2`).
 
 For more details on what's included in each feature, the actual compiler flags are in `build.rs` along with some information about which X-Plane versions they correspond to.
 
