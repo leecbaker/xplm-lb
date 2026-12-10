@@ -1,6 +1,6 @@
 [package]
 name = "xplm-sys-lb"
-version = "0.2.0"
+version = "0.3.0"
 authors = ["Lee Baker <lee@leecbaker.com>"]
 license = "MIT OR Apache-2.0"
 description = "X-Plane SDK bindings for Rust."
@@ -24,7 +24,7 @@ bindgen = "0.71"
 xplm2 = []
 xplm3 = ["xplm2"]
 xplm4 = ["xplm3"]
-deprecated = []
+deprecated = ["xplm2"]
 
 [package.metadata.docs.rs]
 all-features = true

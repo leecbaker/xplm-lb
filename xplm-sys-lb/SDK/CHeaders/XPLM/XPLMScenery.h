@@ -2,7 +2,7 @@
 #define _XPLMScenery_h_
 
 /*
- * Copyright 2005-2025 Laminar Research, Sandy Barbour and Ben Supnik All
+ * Copyright 2005-2026 Laminar Research, Sandy Barbour and Ben Supnik All
  * rights reserved.  See license.txt for usage. X-Plane SDK Version: 4.0.0
  *
  */
@@ -15,11 +15,13 @@
  *
  */
 
+
 #include "XPLMDefs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
 
 #if defined(XPLM200)
 /***************************************************************************
@@ -56,6 +58,7 @@ extern "C" {
  *
  */
 
+
 /*
  * XPLMProbeType
  * 
@@ -64,14 +67,15 @@ extern "C" {
  * future APIs will expose more flexible or powerful or useful probes.
  *
  */
-enum XPLMProbeType: int {
+enum {
+
     /* The Y probe gives you the location of the tallest physical scenery along   *
      * the Y axis going through the queried point.                                */
     xplm_ProbeY                              = 0,
 
 
 };
-// typedef int XPLMProbeType;
+typedef int XPLMProbeType;
 
 /*
  * XPLMProbeResult
@@ -79,13 +83,16 @@ enum XPLMProbeType: int {
  * Probe results - possible results from a probe query.
  *
  */
-enum XPLMProbeResult: int {
+enum {
+
     /* The probe hit terrain and returned valid values.                           */
     xplm_ProbeHitTerrain                     = 0,
+
 
     /* An error in the API call.  Either the probe struct size is bad, the probe  *
      * is invalid, or the type is mismatched for the specific query call.         */
     xplm_ProbeError                          = 1,
+
 
     /* The probe call succeeded but there is no terrain under this point (perhaps *
      * it is off the side of the planet?)                                         */
@@ -93,7 +100,7 @@ enum XPLMProbeResult: int {
 
 
 };
-// typedef int XPLMProbeResult;
+typedef int XPLMProbeResult;
 
 /*
  * XPLMProbeRef
@@ -103,6 +110,7 @@ enum XPLMProbeResult: int {
  *
  */
 typedef void * XPLMProbeRef;
+
 /*
  * XPLMProbeInfo_t
  * 
@@ -111,40 +119,53 @@ typedef void * XPLMProbeRef;
  *
  */
 typedef struct {
+
     /* Size of structure in bytes - always set this before calling the XPLM.      */
      int                       structSize;
+
     /* Resulting X location of the terrain point we hit, in local OpenGL          *
      * coordinates.                                                               */
      float                     locationX;
+
     /* Resulting Y location of the terrain point we hit, in local OpenGL          *
      * coordinates.                                                               */
      float                     locationY;
+
     /* Resulting Z location of the terrain point we hit, in local OpenGL          *
      * coordinates.                                                               */
      float                     locationZ;
+
     /* X component of the normal vector to the terrain we found.                  */
      float                     normalX;
+
     /* Y component of the normal vector to the terrain we found.                  */
      float                     normalY;
+
     /* Z component of the normal vector to the terrain we found.                  */
      float                     normalZ;
+
     /* X component of the velocity vector of the terrain we found.                */
      float                     velocityX;
+
     /* Y component of the velocity vector of the terrain we found.                */
      float                     velocityY;
+
     /* Z component of the velocity vector of the terrain we found.                */
      float                     velocityZ;
+
     /* Tells if the surface we hit is water (otherwise it is land).               */
      int                       is_wet;
 } XPLMProbeInfo_t;
+
 /*
  * XPLMCreateProbe
  * 
  * Creates a new probe object of a given type and returns.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMProbeRef XPLMCreateProbe(
-                        enum XPLMProbeType        inProbeType);
+                         XPLMProbeType        inProbeType);
 
 /*
  * XPLMDestroyProbe
@@ -152,8 +173,10 @@ XPLM_API XPLMProbeRef XPLMCreateProbe(
  * Deallocates an existing probe object.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMDestroyProbe(
                          XPLMProbeRef         inProbe);
+
 /*
  * XPLMProbeTerrainXYZ
  * 
@@ -163,13 +186,15 @@ XPLM_API void       XPLMDestroyProbe(
  * is returned.
  *
  */
-XPLM_API enum XPLMProbeResult XPLMProbeTerrainXYZ(
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
+XPLM_API XPLMProbeResult XPLMProbeTerrainXYZ(
                          XPLMProbeRef         inProbe,
                          float                inX,
                          float                inY,
                          float                inZ,
                          XPLMProbeInfo_t *    outInfo);
 #endif /* XPLM200 */
+
 #if defined(XPLM300)
 /***************************************************************************
  * Magnetic Variation
@@ -188,6 +213,7 @@ XPLM_API enum XPLMProbeResult XPLMProbeTerrainXYZ(
  *
  */
 
+
 /*
  * XPLMGetMagneticVariation
  * 
@@ -195,9 +221,11 @@ XPLM_API enum XPLMProbeResult XPLMProbeTerrainXYZ(
  * indication latitude and longitude.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API float      XPLMGetMagneticVariation(
                          double               latitude,
                          double               longitude);
+
 /*
  * XPLMDegTrueToDegMagnetic
  * 
@@ -205,8 +233,10 @@ XPLM_API float      XPLMGetMagneticVariation(
  * to magnetic north at the user's current location.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API float      XPLMDegTrueToDegMagnetic(
                          float                headingDegreesTrue);
+
 /*
  * XPLMDegMagneticToDegTrue
  * 
@@ -214,9 +244,11 @@ XPLM_API float      XPLMDegTrueToDegMagnetic(
  * current location into a value relative to true north.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API float      XPLMDegMagneticToDegTrue(
                          float                headingDegreesMagnetic);
 #endif /* XPLM300 */
+
 /***************************************************************************
  * Object Drawing
  ***************************************************************************/
@@ -228,6 +260,7 @@ XPLM_API float      XPLMDegMagneticToDegTrue(
  *
  */
 
+
 #if defined(XPLM200)
 /*
  * XPLMObjectRef
@@ -238,6 +271,7 @@ XPLM_API float      XPLMDegMagneticToDegTrue(
  */
 typedef void * XPLMObjectRef;
 #endif /* XPLM200 */
+
 #if defined(XPLM200)
 /*
  * XPLMDrawInfo_t
@@ -248,22 +282,30 @@ typedef void * XPLMObjectRef;
  *
  */
 typedef struct {
+
     /* Set this to the size of this structure!                                    */
      int                       structSize;
+
     /* X location of the object in local coordinates.                             */
      float                     x;
+
     /* Y location of the object in local coordinates.                             */
      float                     y;
+
     /* Z location of the object in local coordinates.                             */
      float                     z;
+
     /* Pitch in degres to rotate the object, positive is up.                      */
      float                     pitch;
+
     /* Heading in local coordinates to rotate the object, clockwise.              */
      float                     heading;
+
     /* Roll to rotate the object.                                                 */
      float                     roll;
 } XPLMDrawInfo_t;
 #endif /* XPLM200 */
+
 #if defined(XPLM420)
 /*
  * XPLMDrawInfoDouble_t
@@ -274,22 +316,30 @@ typedef struct {
  *
  */
 typedef struct {
+
     /* Set this to the size of this structure!                                    */
      int                       structSize;
+
     /* X location of the object in local coordinates.                             */
      double                    x;
+
     /* Y location of the object in local coordinates.                             */
      double                    y;
+
     /* Z location of the object in local coordinates.                             */
      double                    z;
+
     /* Pitch in degres to rotate the object, positive is up.                      */
      double                    pitch;
+
     /* Heading in local coordinates to rotate the object, clockwise.              */
      double                    heading;
+
     /* Roll to rotate the object.                                                 */
      double                    roll;
 } XPLMDrawInfoDouble_t;
 #endif /* XPLM420 */
+
 #if defined(XPLM210)
 /*
  * XPLMObjectLoaded_f
@@ -297,7 +347,7 @@ typedef struct {
  * You provide this callback when loading an object asynchronously; it will be
  * called once the object is loaded. Your refcon is passed back. The object
  * ref passed in is the newly loaded object (ready for use) or NULL if an
- * error occured.
+ * error occured. It will not be called more than once per object.
  * 
  * If your plugin is disabled, this callback will be delivered as soon as the
  * plugin is re-enabled. If your plugin is unloaded before this callback is
@@ -306,8 +356,9 @@ typedef struct {
  */
 typedef void (* XPLMObjectLoaded_f)(
                          XPLMObjectRef        inObject,
-                         void *               inRefcon);
+                         void*                inRefcon);
 #endif /* XPLM210 */
+
 #if defined(XPLM200)
 /*
  * XPLMLoadObject
@@ -332,9 +383,11 @@ typedef void (* XPLMObjectLoaded_f)(
  * to defer object loading until the sim has fully started.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMObjectRef XPLMLoadObject(
                          const char *         inPath);
 #endif /* XPLM200 */
+
 #if defined(XPLM210)
 /*
  * XPLMLoadObjectAsync
@@ -353,12 +406,14 @@ XPLM_API XPLMObjectRef XPLMLoadObject(
  * desired.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMLoadObjectAsync(
                          const char *         inPath,
                          XPLMObjectLoaded_f   inCallback,
-                         void *               inRefcon);
+                         void*                inRefcon);
 #endif /* XPLM210 */
-#if defined(XPLM_DEPRECATED) && defined(XPLM200)
+
+#if defined(XPLM_DEPRECATED)
 /*
  * XPLMDrawObjects
  * 
@@ -372,26 +427,29 @@ XPLM_API void       XPLMLoadObjectAsync(
  * X-Plane will attempt to cull the objects based on LOD and visibility, and
  * will pick the appropriate LOD.
  * 
- * Lighting is a boolean; pass 1 to show the night version of object with
- * night-only lights lit up. Pass 0 to show the daytime version of the object.
+ * Lighting is a boolean; pass true to show the night version of object with
+ * night-only lights lit up. Pass false to show the daytime version of the
+ * object.
  * 
- * earth_relative controls the coordinate system. If this is 1, the rotations
- * you specify are applied to the object after its coordinate system is
- * transformed from local to earth-relative coordinates -- that is, an object
- * with no rotations will point toward true north and the Y axis will be up
- * against gravity. If this is 0, the object is drawn with your rotations from
- * local coordanates -- that is, an object with no rotations is drawn pointing
- * down the -Z axis and the Y axis of the object matches the local coordinate
- * Y axis.
+ * earth_relative controls the coordinate system. If this is true, the
+ * rotations you specify are applied to the object after its coordinate system
+ * is transformed from local to earth-relative coordinates -- that is, an
+ * object with no rotations will point toward true north and the Y axis will
+ * be up against gravity. If this is false, the object is drawn with your
+ * rotations from local coordanates -- that is, an object with no rotations is
+ * drawn pointing down the -Z axis and the Y axis of the object matches the
+ * local coordinate Y axis.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMDrawObjects(
                          XPLMObjectRef        inObject,
                          int                  inCount,
-                         const XPLMDrawInfo_t * inLocations,
+                         XPLMDrawInfo_t *     inLocations,
                          int                  lighting,
                          int                  earth_relative);
 #endif /* XPLM_DEPRECATED */
+
 #if defined(XPLM200)
 /*
  * XPLMUnloadObject
@@ -402,9 +460,11 @@ XPLM_API void       XPLMDrawObjects(
  * successful call to XPLMLoadObject.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMUnloadObject(
                          XPLMObjectRef        inObject);
 #endif /* XPLM200 */
+
 #if defined(XPLM200)
 /***************************************************************************
  * Library Access
@@ -417,6 +477,7 @@ XPLM_API void       XPLMUnloadObject(
  *
  */
 
+
 /*
  * XPLMLibraryEnumerator_f
  * 
@@ -427,7 +488,8 @@ XPLM_API void       XPLMUnloadObject(
  */
 typedef void (* XPLMLibraryEnumerator_f)(
                          const char *         inFilePath,
-                         void *               inRef);
+                         void*                inRef);
+
 /*
  * XPLMLookupObjects
  * 
@@ -440,14 +502,18 @@ typedef void (* XPLMLibraryEnumerator_f)(
  * be used. The library system allows for scenery packages to only provide
  * objects to certain local locations. Only objects that are allowed at the
  * latitude/longitude you provide will be returned.
+ * 
+ * The enumerator is fully synchronous: it is called once per matching object,
+ * and all calls complete before XPLMLookupObjects returns.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API int        XPLMLookupObjects(
                          const char *         inPath,
                          float                inLatitude,
                          float                inLongitude,
                          XPLMLibraryEnumerator_f enumerator,
-                         void *               ref);
+                         void*                ref);
 #endif /* XPLM200 */
 #ifdef __cplusplus
 }

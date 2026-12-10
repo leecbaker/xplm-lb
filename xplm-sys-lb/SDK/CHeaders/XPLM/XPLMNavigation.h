@@ -2,7 +2,7 @@
 #define _XPLMNavigation_h_
 
 /*
- * Copyright 2005-2025 Laminar Research, Sandy Barbour and Ben Supnik All
+ * Copyright 2005-2026 Laminar Research, Sandy Barbour and Ben Supnik All
  * rights reserved.  See license.txt for usage. X-Plane SDK Version: 4.0.0
  *
  */
@@ -22,15 +22,35 @@
  *
  */
 
+
 #include "XPLMDefs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+
 /***************************************************************************
  * NAVIGATION DATABASE ACCESS
  ***************************************************************************/
+
+
+/*
+ * XPLMNavRef
+ * 
+ *                 XPLMNavRef is an iterator into the navigation database. 
+ *                 The navigation database is essentially an array, but it is
+ *                 not necessarily densely populated. The only assumption you
+ *                 can safely make is that like-typed nav-aids are grouped
+ *                 together.
+ * 
+ *                 Use XPLMNavRef to refer to a nav-aid.
+ * 
+ *                 XPLM_NAV_NOT_FOUND is returned by functions that return an
+ *                 XPLMNavRef when the iterator must be invalid.
+ *
+ */
+typedef int XPLMNavRef;
 
 /*
  * XPLMNavType
@@ -45,55 +65,55 @@ extern "C" {
  * XPLMSetFMSEntryLatLon to set a lat/lon waypoint.
  *
  */
-enum XPLMNavType: int {
+enum {
+
     xplm_Nav_Unknown                         = 0,
+
 
     xplm_Nav_Airport                         = 1,
 
+
     xplm_Nav_NDB                             = 2,
+
 
     xplm_Nav_VOR                             = 4,
 
+
     xplm_Nav_ILS                             = 8,
+
 
     xplm_Nav_Localizer                       = 16,
 
+
     xplm_Nav_GlideSlope                      = 32,
+
 
     xplm_Nav_OuterMarker                     = 64,
 
+
     xplm_Nav_MiddleMarker                    = 128,
+
 
     xplm_Nav_InnerMarker                     = 256,
 
+
     xplm_Nav_Fix                             = 512,
+
 
     xplm_Nav_DME                             = 1024,
 
+
     xplm_Nav_LatLon                          = 2048,
+
 
     xplm_Nav_TACAN                           = 4096,
 
 
 };
-// typedef int XPLMNavType;
+typedef int XPLMNavType;
 
-/*
- * XPLMNavRef
- * 
- * XPLMNavRef is an iterator into the navigation database.  The navigation
- * database is essentially an array, but it is not necessarily densely
- * populated. The only assumption you can safely make is that like-typed
- * nav-aids are grouped together.
- * 
- * Use XPLMNavRef to refer to a nav-aid.
- * 
- * XPLM_NAV_NOT_FOUND is returned by functions that return an XPLMNavRef when
- * the iterator must be invalid.
- *
- */
-typedef int XPLMNavRef;
 #define XPLM_NAV_NOT_FOUND   -1
+
 /*
  * XPLMGetFirstNavAid
  * 
@@ -102,7 +122,9 @@ typedef int XPLMNavRef;
  * empty.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMNavRef XPLMGetFirstNavAid(void);
+
 /*
  * XPLMGetNextNavAid
  * 
@@ -112,8 +134,10 @@ XPLM_API XPLMNavRef XPLMGetFirstNavAid(void);
  * across all like-typed navaids or the entire database.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMNavRef XPLMGetNextNavAid(
                          XPLMNavRef           inNavAidRef);
+
 /*
  * XPLMFindFirstNavAidOfType
  * 
@@ -122,8 +146,9 @@ XPLM_API XPLMNavRef XPLMGetNextNavAid(
  * database.  You must pass exactly one navaid type to this routine.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMNavRef XPLMFindFirstNavAidOfType(
-                         enum XPLMNavType     inType);
+                         XPLMNavType          inType);
 
 /*
  * XPLMFindLastNavAidOfType
@@ -133,8 +158,9 @@ XPLM_API XPLMNavRef XPLMFindFirstNavAidOfType(
  * database.  You must pass exactly one navaid type to this routine.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMNavRef XPLMFindLastNavAidOfType(
-                         enum XPLMNavType     inType);
+                         XPLMNavType          inType);
 
 /*
  * XPLMFindNavAid
@@ -164,13 +190,14 @@ XPLM_API XPLMNavRef XPLMFindLastNavAidOfType(
  * * Find the nearest airport whose name contains "Chicago".
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMNavRef XPLMFindNavAid(
                          const char *         inNameFragment,         /* Can be NULL */
                          const char *         inIDFragment,           /* Can be NULL */
-                         const float *        inLat,                  /* Can be NULL */
-                         const float *        inLon,                  /* Can be NULL */
-                         const int *          inFrequency,            /* Can be NULL */
-                         enum XPLMNavType     inType);
+                         float *              inLat,                  /* Can be NULL */
+                         float *              inLon,                  /* Can be NULL */
+                         int *                inFrequency,            /* Can be NULL */
+                         XPLMNavType          inType);
 
 /*
  * XPLMGetNavAidInfo
@@ -192,17 +219,19 @@ XPLM_API XPLMNavRef XPLMFindNavAid(
  * string.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMGetNavAidInfo(
                          XPLMNavRef           inRef,
-                         enum XPLMNavType *   outType,                /* Can be NULL */
+                         XPLMNavType *        outType,                /* Can be NULL */
                          float *              outLatitude,            /* Can be NULL */
                          float *              outLongitude,           /* Can be NULL */
                          float *              outHeight,              /* Can be NULL */
                          int *                outFrequency,           /* Can be NULL */
                          float *              outHeading,             /* Can be NULL */
-                         char *               outID,                  /* Can be NULL */
-                         char *               outName,                /* Can be NULL */
-                         char *               outReg);                /* Can be NULL */
+                         char                 outID[32],              /* Can be NULL */
+                         char                 outName[256],           /* Can be NULL */
+                         char                 outReg[1]);             /* Can be NULL */
+
 /***************************************************************************
  * FLIGHT MANAGEMENT COMPUTER
  ***************************************************************************/
@@ -217,35 +246,44 @@ XPLM_API void       XPLMGetNavAidInfo(
  *
  */
 
+
 /*
  * XPLMCountFMSEntries
  * 
  * This routine returns the number of entries in the FMS.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API int        XPLMCountFMSEntries(void);
+
 /*
  * XPLMGetDisplayedFMSEntry
  * 
  * This routine returns the index of the entry the pilot is viewing.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API int        XPLMGetDisplayedFMSEntry(void);
+
 /*
  * XPLMGetDestinationFMSEntry
  * 
  * This routine returns the index of the entry the FMS is flying to.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API int        XPLMGetDestinationFMSEntry(void);
+
 /*
  * XPLMSetDisplayedFMSEntry
  * 
  * This routine changes which entry the FMS is showing to the index specified.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetDisplayedFMSEntry(
                          int                  inIndex);
+
 /*
  * XPLMSetDestinationFMSEntry
  * 
@@ -253,8 +291,10 @@ XPLM_API void       XPLMSetDisplayedFMSEntry(
  * track is from the n-1'th point to the n'th point. 
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetDestinationFMSEntry(
                          int                  inIndex);
+
 /*
  * XPLMGetFMSEntryInfo
  * 
@@ -276,14 +316,16 @@ XPLM_API void       XPLMSetDestinationFMSEntry(
  * passing the pointer to this function.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMGetFMSEntryInfo(
                          int                  inIndex,
-                         enum XPLMNavType *   outType,                /* Can be NULL */
-                         char *               outID,                  /* Can be NULL */
+                         XPLMNavType *        outType,                /* Can be NULL */
+                         char                 outID[256],             /* Can be NULL */
                          XPLMNavRef *         outRef,                 /* Can be NULL */
                          int *                outAltitude,            /* Can be NULL */
                          float *              outLat,                 /* Can be NULL */
                          float *              outLon);                /* Can be NULL */
+
 /*
  * XPLMSetFMSEntryInfo
  * 
@@ -293,10 +335,12 @@ XPLM_API void       XPLMGetFMSEntryInfo(
  * support VORs and NDBs. Use the routines below to clear or fly to a lat/lon.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetFMSEntryInfo(
                          int                  inIndex,
                          XPLMNavRef           inRef,
-                         int                  inAltitude);
+                         int                  inAltitudeFt);
+
 /*
  * XPLMSetFMSEntryLatLon
  * 
@@ -304,11 +348,13 @@ XPLM_API void       XPLMSetFMSEntryInfo(
  * coordinates.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetFMSEntryLatLon(
                          int                  inIndex,
                          float                inLat,
                          float                inLon,
-                         int                  inAltitude);
+                         int                  inAltitudeFt);
+
 /*
  * XPLMClearFMSEntry
  * 
@@ -316,39 +362,47 @@ XPLM_API void       XPLMSetFMSEntryLatLon(
  * plan.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMClearFMSEntry(
                          int                  inIndex);
+
 #if defined(XPLM410)
 /*
  * XPLMNavFlightPlan
  * 
- *     These enumerations defines the flightplan you are accesing using the
- *     FMSFlightPlan functions. An airplane can have up to two navigation
- *     devices (GPS or FMS) and each device can have two flightplans. A GPS
- *     has an enroute and an approach flightplan. An FMS has an active and a
- *     temporary flightplan. If you are trying to access a flightplan that
- *     doesn't exist in your aircraft, e.g. asking a GPS for a temp
- *     flightplan, FMSFlighPlan functions have no effect and will return no
- *     information.
+ * These enumerations defines the flightplan you are accesing using the
+ * FMSFlightPlan functions. An airplane can have up to two navigation devices
+ * (GPS or FMS) and each device can have two flightplans. A GPS has an enroute
+ * and an approach flightplan. An FMS has an active and a temporary
+ * flightplan. If you are trying to access a flightplan that doesn't exist in
+ * your aircraft, e.g. asking a GPS for a temp flightplan, FMSFlighPlan
+ * functions have no effect and will return no information.
  *
  */
-typedef enum XPLMNavFlightPlan {
+enum {
+
     xplm_Fpl_Pilot_Primary                   = 0,
+
 
     xplm_Fpl_CoPilot_Primary                 = 1,
 
+
     xplm_Fpl_Pilot_Approach                  = 2,
+
 
     xplm_Fpl_CoPilot_Approach                = 3,
 
+
     xplm_Fpl_Pilot_Temporary                 = 4,
+
 
     xplm_Fpl_CoPilot_Temporary               = 5,
 
 
 };
-// typedef int XPLMNavFlightPlan;
+typedef int XPLMNavFlightPlan;
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMCountFMSFlightPlanEntries
@@ -356,9 +410,11 @@ typedef enum XPLMNavFlightPlan {
  * This routine returns the number of entries in the FMS.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API int        XPLMCountFMSFlightPlanEntries(
-                         enum XPLMNavFlightPlan    inFlightPlan);
+                         XPLMNavFlightPlan    inFlightPlan);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMGetDisplayedFMSFlightPlanEntry
@@ -366,9 +422,11 @@ XPLM_API int        XPLMCountFMSFlightPlanEntries(
  * This routine returns the index of the entry the pilot is viewing.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API int        XPLMGetDisplayedFMSFlightPlanEntry(
-                         enum XPLMNavFlightPlan    inFlightPlan);
+                         XPLMNavFlightPlan    inFlightPlan);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMGetDestinationFMSFlightPlanEntry
@@ -376,9 +434,11 @@ XPLM_API int        XPLMGetDisplayedFMSFlightPlanEntry(
  * This routine returns the index of the entry the FMS is flying to.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API int        XPLMGetDestinationFMSFlightPlanEntry(
-                         enum XPLMNavFlightPlan    inFlightPlan);
+                         XPLMNavFlightPlan    inFlightPlan);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMSetDisplayedFMSFlightPlanEntry
@@ -386,10 +446,12 @@ XPLM_API int        XPLMGetDestinationFMSFlightPlanEntry(
  * This routine changes which entry the FMS is showing to the index specified.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetDisplayedFMSFlightPlanEntry(
-                         enum XPLMNavFlightPlan    inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMSetDestinationFMSFlightPlanEntry
@@ -398,10 +460,12 @@ XPLM_API void       XPLMSetDisplayedFMSFlightPlanEntry(
  * track is from the n-1'th point to the n'th point.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetDestinationFMSFlightPlanEntry(
-                         enum XPLMNavFlightPlan    inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMSetDirectToFMSFlightPlanEntry
@@ -411,10 +475,12 @@ XPLM_API void       XPLMSetDestinationFMSFlightPlanEntry(
  * point, ignoring the point before it.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetDirectToFMSFlightPlanEntry(
-                         enum XPLMNavFlightPlan    inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMGetFMSFlightPlanEntryInfo
@@ -437,12 +503,13 @@ XPLM_API void       XPLMSetDirectToFMSFlightPlanEntry(
  * passing the pointer to this function.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMGetFMSFlightPlanEntryInfo(
-                         enum XPLMNavFlightPlan    inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex,
-                         enum XPLMNavType *   outType,                /* Can be NULL */
-                         char *               outID,                  /* Can be NULL */
-                         enum XPLMNavRef *    outRef,                 /* Can be NULL */
+                         XPLMNavType *        outType,                /* Can be NULL */
+                         char                 outID[256],             /* Can be NULL */
+                         XPLMNavRef *         outRef,                 /* Can be NULL */
                          int *                outAltitude,            /* Can be NULL */
                          float *              outLat,                 /* Can be NULL */
                          float *              outLon);                /* Can be NULL */
@@ -459,12 +526,14 @@ XPLM_API void       XPLMGetFMSFlightPlanEntryInfo(
  * lat/lon.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetFMSFlightPlanEntryInfo(
-                         enum XPLMNavFlightPlan inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex,
-                         enum XPLMNavRef       inRef,
-                         int                  inAltitude);
+                         XPLMNavRef           inRef,
+                         int                  inAltitudeFt);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMSetFMSFlightPlanEntryLatLon
@@ -473,13 +542,15 @@ XPLM_API void       XPLMSetFMSFlightPlanEntryInfo(
  * coordinates.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetFMSFlightPlanEntryLatLon(
-                         enum XPLMNavFlightPlan inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex,
                          float                inLat,
                          float                inLon,
-                         int                  inAltitude);
+                         int                  inAltitudeFt);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMSetFMSFlightPlanEntryLatLonWithId
@@ -488,15 +559,17 @@ XPLM_API void       XPLMSetFMSFlightPlanEntryLatLon(
  * coordinates. You can specify the display ID of the waypoint.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMSetFMSFlightPlanEntryLatLonWithId(
-                         enum XPLMNavFlightPlan inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex,
                          float                inLat,
                          float                inLon,
-                         int                  inAltitude,
+                         int                  inAltitudeFt,
                          const char*          inId,
                          unsigned int         inIdLength);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMClearFMSFlightPlanEntry
@@ -505,10 +578,12 @@ XPLM_API void       XPLMSetFMSFlightPlanEntryLatLonWithId(
  * plan.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMClearFMSFlightPlanEntry(
-                         enum XPLMNavFlightPlan inFlightPlan,
+                         XPLMNavFlightPlan    inFlightPlan,
                          int                  inIndex);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMLoadFMSFlightPlan
@@ -518,11 +593,13 @@ XPLM_API void       XPLMClearFMSFlightPlanEntry(
  * pilot-side and device index 1 for the co-pilot side unit.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API void       XPLMLoadFMSFlightPlan(
                          int                  inDevice,
                          const char *         inBuffer,
                          unsigned int         inBufferLen);
 #endif /* XPLM410 */
+
 #if defined(XPLM410)
 /*
  * XPLMSaveFMSFlightPlan
@@ -539,11 +616,13 @@ XPLM_API void       XPLMLoadFMSFlightPlan(
  * and the buffer not null-terminated.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API unsigned int XPLMSaveFMSFlightPlan(
                          int                  inDevice,
                          char *               inBuffer,
                          unsigned int         inBufferLen);
 #endif /* XPLM410 */
+
 /***************************************************************************
  * GPS RECEIVER
  ***************************************************************************/
@@ -552,6 +631,7 @@ XPLM_API unsigned int XPLMSaveFMSFlightPlan(
  *
  */
 
+
 /*
  * XPLMGetGPSDestinationType
  * 
@@ -559,7 +639,8 @@ XPLM_API unsigned int XPLMSaveFMSFlightPlan(
  * one of fix, airport, VOR or NDB.
  *
  */
-XPLM_API enum XPLMNavType XPLMGetGPSDestinationType(void);
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
+XPLM_API XPLMNavType XPLMGetGPSDestinationType(void);
 
 /*
  * XPLMGetGPSDestination
@@ -567,6 +648,7 @@ XPLM_API enum XPLMNavType XPLMGetGPSDestinationType(void);
  * This routine returns the current GPS destination.
  *
  */
+/* NOT thread-safe. Use ONLY from the main thread, in callbacks.                 */
 XPLM_API XPLMNavRef XPLMGetGPSDestination(void);
 #ifdef __cplusplus
 }
